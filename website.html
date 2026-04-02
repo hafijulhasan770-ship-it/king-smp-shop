@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>KING SMP Rank Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+body {
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background:#020617;
+  color:white;
+  overflow:hidden;
+}
+
+canvas { position:fixed; top:0; left:0; z-index:-2; }
+
+header {
+  text-align:center;
+  padding:40px;
+  font-size:36px;
+  background:linear-gradient(90deg,#22c55e,#4ade80);
+  color:black;
+  animation:glow 2s infinite alternate;
+}
+
+@keyframes glow {
+  from { box-shadow:0 0 10px #22c55e; }
+  to { box-shadow:0 0 25px #4ade80; }
+}
+
+.container {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:25px;
+  padding:40px;
+  perspective: 1000px;
+}
+
+.rank-card {
+  position:relative;
+  background:rgba(255,255,255,0.05);
+  border-radius:20px;
+  padding:25px;
+  text-align:center;
+  border:2px solid transparent;
+  transition:0.3s;
+  transform-style: preserve-3d;
+}
+
+.rank-card::after {
+  content:'';
+  position:absolute;
+  bottom:-10px;
+  left:50%;
+  transform:translateX(-50%);
+  width:60%;
+  height:6px;
+  background:rgba(74,222,128,0.5);
+  border-radius:3px;
+  opacity:0;
+  transition:0.3s;
+  filter:blur(8px);
+}
+
+.rank-card:hover::after {
+  opacity:1;
+}
+
+.rank-title { font-size:26px; }
+.month { color:#4ade80; }
+.week { color:#facc15; }
+
+button {
+  margin-top:10px;
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  background:#5865F2;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+button:hover {
+  transform:scale(1.1);
+  box-shadow:0 0 15px #5865F2;
+}
+
+.unlock {
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  background:#22c55e;
+  color:black;
+  padding:20px 40px;
+  border-radius:15px;
+  display:none;
+  font-size:20px;
+}
+
+.cursor-glow {
+  position:fixed;
+  width:250px;
+  height:250px;
+  background:radial-gradient(circle, rgba(74,222,128,0.25) 0%, transparent 70%);
+  pointer-events:none;
+  transform:translate(-50%,-50%);
+  z-index:9999;
+  transition: transform 0.1s ease-out;
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+<div class="unlock" id="unlock">🎉 Rank Selected!</div>
+<div class="cursor-glow" id="glow"></div>
+
+<header>👑 KING SMP RANK SHOP 👑</header>
+
+<div class="container" id="container">
+<script>
+function card(name, price){
+  let week = Math.round(price*0.4);
+  document.write(`
+  <div class="rank-card">
+    <div class="rank-title">${name}</div>
+    <div class="month">৳${price}/month</div>
+    <div class="week">৳${week}/week</div>
+    <button onclick="buy('${name}')">Buy Now</button>
+  </div>
+  `);
+}
+card('VIP',100);
+card('MVP',250);
+card('LEGEND',500);
+card('BOSS',400);
+card('KING',700);
+</script>
+</div>
+
+<script>
+function buy(rank){
+  let u = document.getElementById('unlock');
+  u.innerText = "🎉 " + rank + " Selected! Redirecting...";
+  u.style.display = 'block';
+  setTimeout(()=>{
+    window.open("https://discord.gg/YOURSERVER","_blank");
+    u.style.display='none';
+  },1500);
+}
+
+// particles background
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+for(let i=0;i<80;i++){
+  particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:2+Math.random()*2,dx:Math.random()-0.5,dy:Math.random()-0.5});
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle='white';
+    ctx.fill();
+    p.x+=p.dx; p.y+=p.dy;
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+
+// cursor glow smooth follow
+const glow = document.getElementById('glow');
+let mouseX = 0, mouseY = 0;
+let currentX = 0, currentY = 0;
+
+document.addEventListener('mousemove', e => { mouseX = e.clientX; mouseY = e.clientY; });
+
+function smoothMove(){
+  currentX += (mouseX - currentX) * 0.1;
+  currentY += (mouseY - currentY) * 0.1;
+  glow.style.left = currentX + 'px';
+  glow.style.top = currentY + 'px';
+
+  // card reaction (distance effect)
+  document.querySelectorAll('.rank-card').forEach(card => {
+    const rect = card.getBoundingClientRect();
+    const cx = rect.left + rect.width/2;
+    const cy = rect.top + rect.height/2;
+    const dx = currentX - cx;
+    const dy = currentY - cy;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    const maxTilt = 10;
+    const tiltX = (dy/dist)*maxTilt;
+    const tiltY = -(dx/dist)*maxTilt;
+    card.style.transform = `rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale(1.05)`;
+  });
+
+  requestAnimationFrame(smoothMove);
+}
+smoothMove();
+
+// parallax mouse background movement
+document.addEventListener('mousemove', e => {
+  const offsetX = (e.clientX - window.innerWidth/2)/100;
+  const offsetY = (e.clientY - window.innerHeight/2)/100;
+  canvas.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+});
+</script>
+
+</body>
+</html>
